@@ -1,0 +1,973 @@
+X:
+  description: X
+  type:
+    MRIO: endogenous
+    CapStock: exogenous
+    dynER: exogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    x:
+      nonneg: true
+      region:
+        dim: rows
+      sector:
+        dim: rows
+      period:
+        dim: intra
+    P:
+      nonneg: true
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+    P_initial:
+      nonneg: true
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          initial:
+          - 'yes'
+A:
+  description: A
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - region_to
+  - sector_to
+  - period
+  variables_info:
+    A:
+      region:
+        dim: rows
+      region_to:
+        dim: cols
+      sector:
+        dim: rows
+      sector_to:
+        dim: cols
+      period:
+        dim: intra
+Y:
+  description: Y
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - region_to
+  - period
+  variables_info:
+    Y:
+      region:
+        dim: rows
+      region_to:
+        dim: cols
+      sector:
+        dim: rows
+      period:
+        dim: intra
+ones_region:
+  description: ones_region
+  type: constant
+  coordinates: region_to
+  variables_info:
+    i_r:
+      value: sum_vector
+      region_to:
+        dim: rows
+Z:
+  description: Z
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - region_to
+  - sector_to
+  - period
+  variables_info:
+    Z:
+      region:
+        dim: rows
+      region_to:
+        dim: cols
+      sector:
+        dim: rows
+      sector_to:
+        dim: cols
+      period:
+        dim: intra
+w_coeff:
+  description: w_coeff
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  variables_info:
+    w:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+eZ_coeff:
+  description: eZ_coeff
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  variables_info:
+    eZ:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+W:
+  description: W
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    W:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+      period:
+        dim: intra
+EZ:
+  description: EZ
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    EZ:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+      period:
+        dim: intra
+EY:
+  description: EY
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    EY:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+      period:
+        dim: intra
+EY_input:
+  description: EY_input
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    EY_input:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+      period:
+        dim: intra
+K_new:
+  description: K_new
+  type:
+    MRIO: exogenous
+    CapStock: endogenous
+    dynER: exogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    K_new:
+      nonneg: true
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+    K_new_initial:
+      nonneg: true
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          initial:
+          - 'yes'
+    K_new_flow:
+      nonneg: true
+      region:
+        dim: rows
+      sector:
+        dim: rows
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+K_op:
+  description: K_op
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    K_op:
+      nonneg: true
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+K_dis_new:
+  description: K_dis_new
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    K_dis_new:
+      nonneg: false
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+K_dis_initial:
+  description: K_dis_initial
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    K_dis_initial:
+      nonneg: false
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+K_dis:
+  description: K_dis
+  type:
+    MRIO: exogenous
+    CapStock: endogenous
+    dynER: exogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    K_dis:
+      nonneg: false
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+    K_dis_previous:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          previous:
+          - 'yes'
+C_op:
+  description: C_op
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    C_op:
+      nonneg: false
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+C_invest:
+  description: C_invest
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    C_invest:
+      nonneg: false
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+C_payment:
+  description: C_payment
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    C_payment:
+      nonneg: false
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+K_initial:
+  description: K_initial
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    K_initial:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+Cost:
+  description: Cost
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    Cost:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+    Cost_all:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+av_min:
+  description: av_min
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    av_min:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+av_max:
+  description: av_max
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    av_max:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+lifetime:
+  description: lifetime
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    lifetime:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+shape:
+  description: shape
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    shape:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+economic_life:
+  description: economic_life
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    economic_life:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+c_var:
+  description: c_var
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    c_var:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+c_inv:
+  description: c_inv
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - scalar
+  variables_info:
+    c_inv:
+      region:
+        dim: intra
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      scalar:
+        dim: cols
+native_retirement:
+  description: native_retirement
+  type: exogenous
+  coordinates: scalar
+  variables_info:
+    native_retirement:
+      scalar:
+        dim: cols
+interest:
+  description: interest
+  type: exogenous
+  coordinates: period
+  variables_info:
+    interest:
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+ones_cap:
+  description: ones_cap
+  type: constant
+  coordinates: period
+  variables_info:
+    i_cap:
+      value: sum_vector
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+range_cap:
+  description: range_cap
+  type: constant
+  coordinates: period
+  variables_info:
+    pr_cap:
+      value: arange_1
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+length_cap:
+  description: length_cap
+  type: constant
+  coordinates: period
+  variables_info:
+    n_cap:
+      value: set_length
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+range_age:
+  description: range_age
+  type: constant
+  coordinates: age
+  variables_info:
+    pr_age:
+      value: arange_1
+      age:
+        dim: cols
+stock_accumulation:
+  description: stock_accumulation
+  type: exogenous
+  coordinates:
+  - period
+  - period_to
+  variables_info:
+    L:
+      period:
+        dim: rows
+        filters:
+          cap:
+          - 'yes'
+      period_to:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+age_selection:
+  description: age_selection
+  type: exogenous
+  coordinates:
+  - sector
+  - period
+  - age
+  variables_info:
+    S_age:
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: rows
+        filters:
+          cap:
+          - 'yes'
+      age:
+        dim: cols
+retirement_excel_new:
+  description: retirement_excel_new
+  type: exogenous
+  coordinates:
+  - sector
+  - period
+  - period_to
+  variables_info:
+    Wd_excel:
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: rows
+        filters:
+          cap:
+          - 'yes'
+      period_to:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+retirement_excel_initial:
+  description: retirement_excel_initial
+  type: exogenous
+  coordinates:
+  - sector
+  - period
+  variables_info:
+    wi_excel:
+      sector:
+        dim: intra
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+discount:
+  description: discount
+  type: exogenous
+  coordinates: period
+  variables_info:
+    discount:
+      period:
+        dim: cols
+        filters:
+          cap:
+          - 'yes'
+TS:
+  description: TS
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - region_to
+  - sector_to
+  variables_info:
+    TS:
+      region:
+        dim: rows
+      region_to:
+        dim: cols
+      sector:
+        dim: rows
+        filters:
+          power:
+          - 'yes'
+      sector_to:
+        dim: cols
+        filters:
+          power:
+          - 'yes'
+MC:
+  description: MC
+  type: exogenous
+  coordinates:
+  - region
+  - material
+  - region_to
+  - sector_to
+  variables_info:
+    MC:
+      region:
+        dim: rows
+      region_to:
+        dim: cols
+      sector_to:
+        dim: cols
+        filters:
+          power:
+          - 'yes'
+      material:
+        dim: rows
+MR:
+  description: MR
+  type: exogenous
+  coordinates:
+  - region
+  - material
+  - period
+  variables_info:
+    MR:
+      region:
+        dim: rows
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+      material:
+        dim: rows
+manufacturing_mask:
+  description: manufacturing_mask
+  type: exogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    manufacturing_mask:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          previous:
+          - 'yes'
+global_aggregation:
+  description: global_aggregation
+  type: exogenous
+  coordinates:
+  - material
+  - region_to
+  - material_to
+  variables_info:
+    G:
+      region_to:
+        dim: cols
+      material:
+        dim: rows
+      material_to:
+        dim: cols
+ME:
+  description: ME
+  type: exogenous
+  coordinates:
+  - region
+  - material
+  - material_to
+  variables_info:
+    ME:
+      region:
+        dim: rows
+      material:
+        dim: rows
+      material_to:
+        dim: cols
+TP:
+  description: TP
+  type: endogenous
+  coordinates:
+  - region
+  - sector
+  - period
+  variables_info:
+    TP:
+      region:
+        dim: rows
+      sector:
+        dim: rows
+        filters:
+          power:
+          - 'yes'
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+D_gross:
+  description: D_gross
+  type: endogenous
+  coordinates:
+  - region
+  - material
+  - period
+  variables_info:
+    D_gross:
+      region:
+        dim: rows
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+      material:
+        dim: rows
+TR:
+  description: TR
+  type: endogenous
+  coordinates:
+  - region
+  - material
+  - period
+  variables_info:
+    TR:
+      region:
+        dim: rows
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+      material:
+        dim: rows
+D_net:
+  description: D_net
+  type: endogenous
+  coordinates:
+  - region
+  - material
+  - period
+  variables_info:
+    D_net:
+      region:
+        dim: rows
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+      material:
+        dim: rows
+Extraction:
+  description: Extraction
+  type: endogenous
+  coordinates:
+  - region
+  - material
+  - period
+  variables_info:
+    Extraction:
+      region:
+        dim: rows
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+      material:
+        dim: rows
+D_global:
+  description: D_global
+  type: endogenous
+  coordinates:
+  - material
+  - period
+  variables_info:
+    D_global:
+      period:
+        dim: cols
+        filters:
+          flow:
+          - 'yes'
+      material:
+        dim: rows

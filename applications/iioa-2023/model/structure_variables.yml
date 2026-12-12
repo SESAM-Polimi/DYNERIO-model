@@ -1,0 +1,49 @@
+DemandShock:
+  type: exogenous
+  coordinates: [shock, case]
+  variables_info:
+    shock_demand:
+      shock: {dim: rows}
+      case: {dim: cols}
+Production:
+  type: {MRIO: endogenous, dynER: exogenous}
+  coordinates: [node, case]
+  variables_info:
+    x:
+      node: {dim: rows}
+      case: {dim: cols}
+InverseMaterialPrice:
+  type: exogenous
+  coordinates: [use, case]
+  variables_info:
+    inverse_price:
+      use: {dim: rows}
+      case: {dim: cols}
+MaterialUse:
+  type: endogenous
+  coordinates: [use, case]
+  variables_info:
+    material_use:
+      use: {dim: rows}
+      case: {dim: cols}
+RetiredCapacity:
+  type: exogenous
+  coordinates: [recovery, case]
+  variables_info:
+    retirement:
+      recovery: {dim: rows}
+      case: {dim: cols}
+FrozenRecipe:
+  type: exogenous
+  coordinates: [recovery, case]
+  variables_info:
+    recipe:
+      recovery: {dim: rows}
+      case: {dim: cols}
+Recovery:
+  type: endogenous
+  coordinates: [recovery, case]
+  variables_info:
+    recovered:
+      recovery: {dim: rows}
+      case: {dim: cols}

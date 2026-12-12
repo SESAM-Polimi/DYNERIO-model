@@ -1,0 +1,58 @@
+region:
+  description: region
+region_to:
+  description: region_to
+  copy_from: region
+sector:
+  description: sector
+  filters:
+    power:
+    - 'yes'
+    - 'no'
+sector_to:
+  description: sector_to
+  copy_from: sector
+  filters:
+    power:
+    - 'yes'
+    - 'no'
+period:
+  description: period
+  filters:
+    cap:
+    - 'yes'
+    - 'no'
+    flow:
+    - 'yes'
+    - 'no'
+    previous:
+    - 'yes'
+    - 'no'
+    initial:
+    - 'yes'
+    - 'no'
+period_to:
+  description: period_to
+  copy_from: period
+  filters:
+    cap:
+    - 'yes'
+    - 'no'
+    flow:
+    - 'yes'
+    - 'no'
+    previous:
+    - 'yes'
+    - 'no'
+    initial:
+    - 'yes'
+    - 'no'
+material:
+  description: material
+material_to:
+  description: material_to
+  copy_from: material
+age:
+  description: age
+scalar:
+  description: scalar
