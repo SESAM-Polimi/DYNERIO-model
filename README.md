@@ -13,6 +13,7 @@ The [CVXLab concept](concept/) reproduces the two-region example from the supple
 | Application | Implementation |
 | --- | --- |
 | [**Global energy transition, IIOA 2023**](applications/iioa-2023/) | The CVXLab port links the two published energy pathways to a multi-regional supply–use model and estimates demand, extraction and recycling for six materials. The case directory includes the original Python scripts, input data and plots. |
+| [**ENTICE Task 3.5**](applications/entice/) | The CVXLab application connects T4.2 generation scenarios to CapStock and dynER, with post-solve CGE comparisons and dashboards generated from local data. |
 
 Each application has its own directory under `applications/`, along with its dependencies, data sources and instructions.
 

@@ -1,0 +1,106 @@
+P:
+  type: exogenous
+  coordinates: [region, sector, period]
+  variables_info:
+    P: {period: {dim: cols}}
+av_min:
+  type: exogenous
+  coordinates: [region, sector, period]
+  variables_info:
+    av_min: {period: {dim: cols}}
+av_max:
+  type: exogenous
+  coordinates: [region, sector, period]
+  variables_info:
+    av_max: {period: {dim: cols}}
+period_weight:
+  type: exogenous
+  coordinates: [period]
+  variables_info:
+    weight: {period: {dim: rows}}
+entry:
+  type: exogenous
+  coordinates: [vintage, period]
+  variables_info:
+    E: {vintage: {dim: rows}, period: {dim: cols}}
+accumulation:
+  type: exogenous
+  coordinates: [period, period_to]
+  variables_info:
+    L: {period: {dim: rows}, period_to: {dim: cols}}
+previous:
+  type: exogenous
+  coordinates: [period, period_to]
+  variables_info:
+    B: {period: {dim: rows}, period_to: {dim: cols}}
+survival:
+  type: exogenous
+  coordinates: [region, sector, vintage, period]
+  variables_info:
+    S: {vintage: {dim: rows}, period: {dim: cols}}
+initial_operating:
+  type: exogenous
+  coordinates: [region, sector, vintage, period]
+  variables_info:
+    H: {vintage: {dim: rows}, period: {dim: cols}}
+initial_opening:
+  type: exogenous
+  coordinates: [region, sector, vintage, period]
+  variables_info:
+    H0: {vintage: {dim: rows}, period: {dim: cols}}
+ones_vintage:
+  type: constant
+  coordinates: [vintage]
+  variables_info:
+    i_v: {value: sum_vector, vintage: {dim: cols}}
+new_capacity:
+  type: endogenous
+  coordinates: [region, sector, period]
+  variables_info:
+    K_new: {nonneg: true, period: {dim: cols}}
+    K_new_initial: {period: {dim: cols, filters: {stage: [opening]}}}
+operating_capacity:
+  type: endogenous
+  coordinates: [region, sector, period]
+  variables_info:
+    K_op: {period: {dim: cols}}
+retired_capacity:
+  type: endogenous
+  coordinates: [region, sector, period]
+  variables_info:
+    K_dis: {period: {dim: cols}}
+new_by_vintage:
+  type: {CapStock: endogenous, dynER: exogenous}
+  coordinates: [region, sector, vintage, period]
+  variables_info:
+    K_new_v: {vintage: {dim: rows}, period: {dim: cols}}
+operating_by_vintage:
+  type: {CapStock: endogenous, dynER: exogenous}
+  coordinates: [region, sector, vintage, period]
+  variables_info:
+    K_op_v: {vintage: {dim: rows}, period: {dim: cols}}
+retired_by_vintage:
+  type: {CapStock: endogenous, dynER: exogenous}
+  coordinates: [region, sector, vintage, period]
+  variables_info:
+    K_dis_v: {vintage: {dim: rows}, period: {dim: cols}}
+material_intensity:
+  type: exogenous
+  coordinates: [region, sector, material, vintage]
+  variables_info:
+    BOM: {material: {dim: rows}, vintage: {dim: cols}}
+materials_new:
+  type: endogenous
+  coordinates: [region, sector, material, period]
+  variables_info:
+    M_new: {material: {dim: rows}, period: {dim: cols}}
+materials_stock:
+  type: endogenous
+  coordinates: [region, sector, material, period]
+  variables_info:
+    M_stock: {material: {dim: rows}, period: {dim: cols}}
+materials_end_of_life:
+  type: endogenous
+  coordinates: [region, sector, material, period]
+  variables_info:
+    M_eol: {material: {dim: rows}, period: {dim: cols}}

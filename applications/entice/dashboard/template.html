@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENTICE T3.5 · Scenario comparison</title>
+<style>
+  :root { color-scheme: light; --paper:#f3f5f2; --surface:#fff; --ink:#142923; --micro:#51655c; --edge:#d8e1da;
+          --a:#255db1; --b:#08775e; --warning:#7e511b; --warning-bg:#fdf4e6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,sans-serif; }
+  main { width:min(1250px,100%); margin:auto; padding:38px clamp(16px,4vw,48px) 48px; }
+  h1,h2,p { margin:0; }
+  h1 { font-size:clamp(28px,5vw,45px); letter-spacing:-.05em; font-weight:675; }
+  h2 { font-size:23px; letter-spacing:-.035em; font-weight:650; }
+  header { margin-bottom:25px; }
+  header p { margin-bottom:5px; font-size:13px; font-weight:650; color:var(--micro); }
+  .comparison { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:end; gap:12px 20px; margin-bottom:14px; }
+  .modes { display:flex; gap:4px; background:#e2ebe4; border-radius:8px; padding:4px; }
+  .mode { min-height:36px; border:0; border-radius:6px; background:transparent; color:var(--ink);
+          font:inherit; font-size:14px; font-weight:620; padding:4px 13px; cursor:pointer; }
+  .mode[aria-pressed="true"] { background:var(--surface); box-shadow:0 1px 3px #18382c24; }
+  .selectors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+  .case-control { display:block; padding:13px 15px 15px; background:var(--surface); border:1px solid var(--edge);
+                  border-left:3px solid var(--a); border-radius:10px; }
+  .case-control.b { border-left-color:var(--b); }
+  label span { display:block; margin-bottom:6px; color:var(--micro); font-size:13px; font-weight:600; }
+  select { width:100%; min-width:0; min-height:40px; border:1px solid var(--edge); border-radius:6px;
+           background:var(--surface); color:var(--ink); font:inherit; font-size:14px; padding:5px 8px; }
+  select:focus-visible, summary:focus-visible, .mode:focus-visible { outline:2px solid var(--a); outline-offset:2px; }
+  .filters { display:grid; grid-template-columns:1.55fr 1fr 1fr 1fr .65fr; column-gap:14px; row-gap:10px; margin-bottom:16px; }
+  .geography-option { display:flex; align-items:center; gap:8px; min-height:28px; margin-top:-8px;
+                      margin-bottom:11px; color:var(--micro); font-size:13px; }
+  .geography-option input { accent-color:var(--a); }
+  .panel { min-width:0; background:var(--surface); border:1px solid var(--edge); border-radius:12px;
+           padding:clamp(14px,2.7vw,28px); }
+  .heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
+  #scope-label { color:var(--micro); font-size:14px; }
+  .notice { margin-top:12px; color:var(--warning); background:var(--warning-bg); padding:8px 11px;
+            border-radius:5px; font-size:13px; }
+  [hidden] { display:none !important; }
+  #legend { margin-top:15px; display:flex; flex-wrap:wrap; gap:9px 18px; font-size:13px; color:var(--micro); }
+  .swatch { display:inline-block; width:24px; border-top:3px solid currentColor; margin-right:6px; vertical-align:middle; }
+  #chart-box { position:relative; margin-top:8px; height:clamp(265px,33vw,385px); }
+  canvas { display:block; width:100%; height:100%; }
+  #hover { position:absolute; pointer-events:none; padding:8px 10px; background:var(--surface); border:1px solid var(--edge);
+           border-radius:6px; box-shadow:0 4px 14px #254a311a; font-size:13px; color:var(--ink); }
+  #hover strong { display:block; margin-bottom:2px; }
+  #status { margin-top:8px; min-height:1.4em; display:flex; flex-direction:column; gap:3px;
+            color:var(--micro); font-size:13px; }
+  details { margin-top:12px; border-top:1px solid var(--edge); padding-top:12px; }
+  summary { width:fit-content; color:var(--ink); font-size:14px; font-weight:600; cursor:pointer; }
+  .table-container { overflow:auto; max-width:100%; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:13px; }
+  th,td { border-bottom:1px solid var(--edge); text-align:right; padding:8px; white-space:nowrap; }
+  th:first-child,td:first-child { text-align:left; }
+  #correspondence th,#correspondence td { text-align:left; }
+  #correspondence td { white-space:normal; overflow-wrap:anywhere; }
+  th { font-weight:600; color:var(--micro); }
+  .empty { color:var(--micro); }
+  @media (max-width:670px) {
+    main { padding-top:22px; }
+    .comparison { grid-template-columns:minmax(0,1fr); }
+    .mode { flex:1; padding-inline:8px; }
+    .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .selectors { grid-template-columns:1fr; gap:8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p>ENTICE · Task 3.5</p>
+    <h1>Compare models and scenarios</h1>
+  </header>
+  <section class="comparison" aria-label="Comparison mode">
+    <div class="modes" role="group" aria-label="Comparison type">
+      <button type="button" class="mode" data-mode="models" aria-pressed="true">Across models</button>
+      <button type="button" class="mode" data-mode="scenarios" aria-pressed="false">Across scenarios</button>
+    </div>
+    <label><span id="lock-label">Common T4.2 scenario</span><select id="shared"></select></label>
+  </section>
+  <section class="selectors" aria-label="Cases to compare">
+    <label class="case-control"><span id="label-a">Scenario A</span><select id="case-a"></select></label>
+    <label class="case-control b"><span id="label-b">Scenario B</span><select id="case-b"></select></label>
+  </section>
+  <label class="geography-option" id="proxy-field">
+    <input type="checkbox" id="allow-proxies"> Include WP4 geographic proxies
+  </label>
+  <section class="filters" aria-label="Chart filters">
+    <label><span>Indicator</span><select id="view"></select></label>
+    <label><span>Technology</span><select id="technology"></select></label>
+    <label><span>Area</span><select id="region"></select></label>
+    <label id="variant-field" hidden><span>DYNERIO variant</span><select id="variant"></select></label>
+    <label id="material-field" hidden><span>Material</span><select id="material"></select></label>
+  </section>
+  <section class="panel" aria-labelledby="chart-title">
+    <div class="heading"><h2 id="chart-title"></h2><p id="scope-label"></p></div>
+    <p id="diagnostic" class="notice" hidden></p>
+    <div id="legend" aria-label="Legend"></div>
+    <div id="chart-box">
+      <canvas id="chart" role="img"></canvas>
+      <div id="hover" hidden aria-hidden="true"></div>
+    </div>
+    <div id="status" aria-live="polite"></div>
+    <details>
+      <summary>Values by year</summary>
+      <div class="table-container"><table id="values"></table></div>
+    </details>
+    <details>
+      <summary>Original scenarios and source regions</summary>
+      <div class="table-container"><table id="correspondence"></table></div>
+    </details>
+  </section>
+</main>
+<script type="application/json" id="dashboard-data">/* DASHBOARD_DATA */</script>
+<script>
+  const byId = id => document.getElementById(id);
+  const data = JSON.parse(byId('dashboard-data').textContent);
+  const controls = { lock: byId('shared'), a: byId('case-a'), b: byId('case-b'), view: byId('view'),
+                     tech: byId('technology'), region: byId('region'), material: byId('material'), variant: byId('variant') };
+  const views = {
+    capacity: ['Operating capacity', 'GW', 1000, ['operating', 'cge_capacity']],
+    load_factor: ['CapStock realised load factor', '%', .01, ['load_factor']],
+    generation: ['CGE electricity generation', 'TWh/year', 1000, ['cge_generation']],
+    prepared: ['CapStock generation input P', 'TWh/year', 1000, ['prepared_p']],
+    additions: ['CGE capacity additions', 'GW/year', 1000, ['cge_additions']],
+    flows: ['Installations and retirements', 'GW/interval', 1000, ['new_capacity', 'retired_capacity']],
+    stock: ['Materials in use', 't', 1, ['material_stock']],
+    materials: ['New and end-of-life materials', 't/interval', 1, ['material_new', 'material_eol']]
+  };
+  const labels = {
+    load_factor:'CapStock', operating:'CapStock', cge_capacity:'CGE reference', cge_generation:'CGE',
+    prepared_p:'P', cge_additions:'CGE additions', new_capacity:'Gross installations',
+    retired_capacity:'Retirements', material_stock:'dynER · in-use stock',
+    material_new:'dynER · new installations', material_eol:'dynER · end of life'
+  };
+  const technologies = {
+    'Electricity total':'Total electricity', PV:'Solar PV', CSP:'Concentrating solar power (CSP)',
+    Solar:'Total solar', Wind:'Total wind', 'Wind onshore':'Onshore wind',
+    'Wind offshore':'Offshore wind', 'Wind and Solar':'Combined wind and solar'
+  };
+  const dashed = new Set(['cge_capacity', 'retired_capacity', 'material_eol']);
+  const colors = {a:'#255db1', b:'#08775e'};
+  const modelColors = {
+    'NEMESIS-World':'#255db1', ENVISAGE:'#08775e', 'GEM-E3':'#ab4e1b',
+    'GEMINI-E3':'#7650a1', ICES:'#805e21', FIDELIO:'#a33c72'
+  };
+  const num = new Intl.NumberFormat('en-GB', {maximumFractionDigits:3});
+  const axisNum = new Intl.NumberFormat('en-GB', {maximumFractionDigits:3, notation:'compact'});
+
+  const sorted = items => [...new Set(items)].sort((a,b) => a.localeCompare(b,'en-GB'));
+  const name = key => technologies[key] || key;
+  const textNum = value => value === null || value === undefined ? '—' : num.format(value);
+  const cases = Object.values(data.cases);
+  const models = sorted(cases.map(c => c.model));
+  const modeButtons = [...document.querySelectorAll('[data-mode]')];
+  const allowProxies = byId('allow-proxies');
+  const defaults = {
+    models: {lock:'REF', a:'NEMESIS-World', b:'*', view:'generation', tech:'Electricity total', region:'@native', material:'Nd'},
+    scenarios: {lock:'NEMESIS-World', view:'capacity', tech:'PV', region:'@native', material:'Nd'}
+  };
+  const variants = {
+    aligned_2025: ['2025 aligned', '2025 aligned diagnostic · independent IRENA opening fleet and documented regional utilisation'],
+    original: ['Original T4.2 P', 'Original T4.2 P · diagnostic solve with supplemented initial stock and zero minimum utilisation']
+  };
+  const curveVariant = ([measure, , , dataset]) => measure.startsWith('cge_') ? null :
+    measure === 'prepared_p' ? data.prepared_variants[dataset] : data.runs[dataset]?.[2];
+  const saved = {};
+  let mode = 'models', current = null, geometry = null;
+
+  function populate(select, pairs, selected, fallback) {
+    const groups = new Map();
+    const nodes = [];
+    for (const [value, label, group] of pairs) {
+      const option = new Option(label, value);
+      if (!group) {
+        nodes.push(option);
+        continue;
+      }
+      if (!groups.has(group)) {
+        const node = document.createElement('optgroup');
+        node.label = group;
+        groups.set(group, node);
+        nodes.push(node);
+      }
+      groups.get(group).append(option);
+    }
+    select.replaceChildren(...nodes);
+    const valid = value => pairs.some(([key]) => key === value);
+    select.value = valid(selected) ? selected : valid(fallback) ? fallback : (pairs[0]?.[0] ?? '');
+    select.disabled = !pairs.length;
+  }
+
+  function selectedCases(selection) {
+    if (mode === 'models') {
+      byId('lock-label').textContent = 'Common T4.2 scenario';
+      byId('label-a').textContent = 'Model A';
+      byId('label-b').textContent = 'Compare with';
+      populate(controls.lock, data.families.map(f => [f.code, f.label]), selection.lock, defaults.models.lock);
+      const matching = new Map(cases.filter(c => c.family === controls.lock.value).map(c => [c.model, c]));
+      const names = models.filter(m => matching.has(m));
+      const others = () => names.filter(m => m !== controls.a.value);
+      populate(controls.a, names.map(m => [m,m]), selection.a, defaults.models.a);
+      populate(controls.b, [['*','All other models'], ...others().map(m => [m,m])],
+               selection.b, defaults.models.b);
+      const selected = [controls.a.value, ...(controls.b.value === '*' ? others() : [controls.b.value])];
+      return selected.filter(model => matching.has(model)).map(model => ({
+        ...matching.get(model), label:model, color:modelColors[model] || '#51655c'
+      }));
+    }
+
+    byId('lock-label').textContent = 'Common model';
+    byId('label-a').textContent = 'Scenario A';
+    byId('label-b').textContent = 'Scenario B';
+    populate(controls.lock, models.map(m => [m,m]), selection.lock, defaults.scenarios.lock);
+    const matching = cases.filter(c => c.model === controls.lock.value);
+    const choice = c => [String(c.id), c.scenario];
+    const byFamily = family => String(matching.find(c => c.family === family)?.id ?? '');
+    populate(controls.a, matching.map(choice), selection.a, byFamily('REF'));
+    populate(controls.b, [...matching.filter(c => String(c.id) !== controls.a.value).map(choice), ['', 'Scenario A only']],
+             selection.b, byFamily(controls.a.value === byFamily('S1A') ? 'REF' : 'S1A'));
+    return ['a','b'].filter(side => controls[side].value).map(side => ({
+      ...data.cases[controls[side].value], label:side.toUpperCase(), color:colors[side]
+    }));
+  }
+
+  function usedMapping(side, area) {
+    const match = data.areas[area]?.models[side.model];
+    return match && (match.quality === 'matched' || allowProxies.checked) ? match : null;
+  }
+
+  function regionChoices(sides, selected) {
+    const choices = [['@native','Native total']];
+    if (sides.some(side => side.curves.some(row =>
+      Object.keys(row[4]).some(r => /^world$/i.test(r) && row[4][r].some(point => point[1] !== null))))) {
+      choices.push(['@world','Reported world total']);
+    }
+    if (mode === 'models') {
+      for (const area of Object.values(data.areas)) {
+        if (sides.filter(s => usedMapping(s, area.code)).length >= 2) {
+          choices.push(['@area:' + area.code, area.label, area.area_group]);
+        }
+      }
+    } else {
+      const common = scope => (sides[0]?.[scope] || []).filter(r => sides.every(s => s[scope]?.includes(r)));
+      const nativeLabels = Object.values(data.areas).flatMap(area => {
+        const member = area.models[sides[0]?.model];
+        return member?.quality === 'matched' && member.regions.length === 1 ? [[member.regions[0],area.label]] : [];
+      });
+      const aliases = new Map(nativeLabels);
+      choices.push(...common('native').map(r => [r,aliases.has(r) ? r + ' · ' + aliases.get(r) : r,'Native regions']));
+      const reported = common('aggregate').filter(r => !/^world$/i.test(r) && sides.some(s =>
+        s.curves.some(curve => curve[4][r]?.some(point => point[1] !== null))));
+      choices.push(...reported.map(r => [r,r,'Reported aggregates']));
+    }
+    populate(controls.region, choices, selected, '@native');
+  }
+
+  function rowMapping(side, region) {
+    if (region === '@native') return [String(side.n) + ' native regions', 'Sum requires complete coverage'];
+    if (region === '@world') {
+      const code = (side.aggregate || []).find(r => /^world$/i.test(r));
+      const observed = side.curves.some(curve => curve[4][code]?.some(point => point[1] !== null));
+      return [code || '—', observed ? 'Reported aggregate' : 'World series unavailable'];
+    }
+    if (region.startsWith('@area:')) {
+      const area = region.slice(6);
+      const match = usedMapping(side, area);
+      if (!match) {
+        return ['—', data.areas[area]?.models[side.model]
+                     ? 'WP4 proxy excluded' : 'No geographic match'];
+      }
+      return [match.regions.join(' + '), match.quality === 'proxy' ? 'WP4 geographic proxy'
+                       : match.regions.length > 1 ? 'Sum of regions' : 'Matched region'];
+    }
+    return [region, side.native?.includes(region) ? 'Native region' : 'Reported aggregate'];
+  }
+
+  function updateCorrespondence(sides, region) {
+    const head = document.createElement('thead'), body = document.createElement('tbody');
+    const header = head.insertRow();
+    for (const text of ['Series', 'Original scenario', 'Source regions', 'Geographic match']) {
+      const th = document.createElement('th'); th.scope = 'col'; th.textContent = text; header.append(th);
+    }
+    for (const side of sides) {
+      const row = body.insertRow();
+      const model = mode === 'models' ? side.model : side.label + ' · ' + side.model;
+      for (const text of [model, side.scenario, ...rowMapping(side, region)]) {
+        row.insertCell().textContent = text;
+      }
+    }
+    byId('correspondence').replaceChildren(head, body);
+  }
+
+  function refresh(previous) {
+    const selection = previous ?? Object.fromEntries(Object.entries(controls).map(([k, v]) => [k, v.value]));
+    const active = defaults[mode];
+    populate(controls.view, Object.entries(views).map(([key,v]) => [key,v[0]]), selection.view, active.view);
+    const [title, unit, divisor, metrics] = views[controls.view.value];
+    const sides = selectedCases(selection);
+    for (const side of sides) side.curves = (data.curves[side.id] || []).filter(curve => metrics.includes(curve[0]));
+    const availableVariants = new Set(sides.flatMap(side => side.curves.map(curveVariant)));
+    const variantChoices = Object.entries(variants).filter(([key]) => availableVariants.has(key))
+      .map(([key, details]) => [key, details[0]]);
+    byId('variant-field').hidden = !variantChoices.length;
+    populate(controls.variant, variantChoices, selection.variant, 'aligned_2025');
+    const chosenVariant = controls.variant.value;
+    for (const side of sides) {
+      side.curves = side.curves.filter(curve => !curveVariant(curve) || curveVariant(curve) === chosenVariant);
+    }
+    const allCurves = sides.flatMap(side => side.curves);
+    const techs = sorted(allCurves.map(row => row[1]));
+    populate(controls.tech, techs.map(tech => [tech, name(tech)]), selection.tech, active.tech);
+    const chosenTech = controls.tech.value;
+    const mats = sorted(allCurves.filter(row => row[1] === chosenTech && row[2]).map(row => row[2]));
+    byId('material-field').hidden = !metrics[0].startsWith('material');
+    populate(controls.material, mats.map(m => [m,m]), selection.material, active.material);
+    const chosenMaterial = byId('material-field').hidden ? '' : controls.material.value;
+    for (const side of sides) side.curves = side.curves.filter(r => r[1] === chosenTech && r[2] === chosenMaterial);
+    byId('proxy-field').hidden = mode !== 'models';
+    regionChoices(sides, selection.region);
+    const region = controls.region.value;
+    const series = [];
+    const notices = [];
+    for (const side of sides) {
+      const mapping = region.startsWith('@area:') ? usedMapping(side, region.slice(6)) : null;
+      if (region.startsWith('@area:') && !mapping) {
+        notices.push(side.label + ' · ' + rowMapping(side, region)[1]);
+        continue;
+      }
+      let found = false;
+      for (const [measure, , , dataset, byRegion] of side.curves) {
+        const key = region === '@world' ? Object.keys(byRegion).find(r => /^world$/i.test(r)) : region;
+        const rows = byRegion[key] || [];
+        if (!rows.length) continue;
+        const values = new Map(rows.map(([year,value]) => [year, value === null ? null : value / divisor]));
+        const incomplete = rows.filter(point => point.length === 4 && point[2] < point[3]);
+        if (incomplete.length) {
+          const covered = [...new Set(incomplete.map(point => point[2]))].join('/');
+          notices.push(side.label + ' · ' + labels[measure] + ' · coverage: ' + covered +
+                       ' of ' + incomplete[0][3] + ' regions in ' + incomplete.map(point => point[0]).join(', '));
+        }
+        if ([...values.values()].every(value => value === null)) continue;
+        found = true;
+        const repeated = side.curves.filter(r => r[0] === measure).length > 1;
+        const runLabel = repeated ? ' · ' + (data.runs[dataset]?.[1] || dataset) : '';
+        const measureLabel = mode === 'models' && viewIsSingleCge(metrics) ? '' : ' · ' + labels[measure];
+        const proxyLabel = mapping?.quality === 'proxy' ? ' · WP4 proxy' : '';
+        series.push({name:side.label + measureLabel + runLabel + proxyLabel,
+                     color:side.color, dashed:dashed.has(measure), values,
+                     variant:curveVariant([measure, null, null, dataset]),
+                     diagnostic:data.runs[dataset]?.[0] === 'diagnostic' &&
+                       !measure.startsWith('cge_') && measure !== 'prepared_p'});
+      }
+      if (!found) notices.push(side.label + ' · series unavailable for this selection');
+    }
+    const years = series.length ? series.flatMap(s => [...s.values.keys()]) : sides.flatMap(s => s.years);
+    current = {series, unit, years:[...new Set(years)].sort((a,b) => a-b),
+               label:[title, chosenTech ? name(chosenTech) : '', chosenMaterial].filter(Boolean).join(' · ')};
+    byId('chart-title').textContent = current.label;
+    const areaLabel = region === '@native' ? 'Sum of native regions' : controls.region.selectedOptions[0].textContent;
+    byId('scope-label').textContent = areaLabel + ' · ' + unit;
+    const notice = byId('diagnostic');
+    notice.hidden = !series.some(s => s.diagnostic || (s.variant === 'aligned_2025' && metrics[0] === 'prepared_p'));
+    notice.textContent = variants[chosenVariant]?.[1] || '';
+    byId('status').replaceChildren(...[...new Set(notices)].map(text => {
+      const p = document.createElement('p'); p.textContent = text; return p;
+    }));
+    byId('legend').replaceChildren(...series.map(s => {
+      const item = document.createElement('span'), swatch = document.createElement('span');
+      swatch.className = 'swatch'; swatch.style.color = s.color;
+      if (s.dashed) swatch.style.borderTopStyle = 'dashed';
+      item.append(swatch, s.name);
+      return item;
+    }));
+    byId('chart').setAttribute('aria-label', current.label + ', ' + unit);
+    updateTable();
+    updateCorrespondence(sides, region);
+    draw();
+  }
+
+  const viewIsSingleCge = metrics => metrics.length === 1 && metrics[0].startsWith('cge_');
+
+  function changeMode(next) {
+    if (next === mode) return;
+    saved[mode] = Object.fromEntries(Object.entries(controls).map(([k, v]) => [k, v.value]));
+    mode = next;
+    for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    refresh(saved[mode] || defaults[mode]);
+  }
+
+  function updateTable() {
+    const {series,years,unit} = current;
+    const table = byId('values');
+    const head = document.createElement('thead'), body = document.createElement('tbody');
+    const tr = head.insertRow();
+    for (const name of ['Year', ...series.map(s => s.name + ' (' + unit + ')')]) {
+      const th = document.createElement('th'); th.scope = 'col'; th.textContent = name; tr.append(th);
+    }
+    for (const year of years) {
+      const row = body.insertRow();
+      row.insertCell().textContent = year;
+      for (const s of series) row.insertCell().textContent = textNum(s.values.get(year));
+    }
+    table.replaceChildren(head, body);
+  }
+
+  function draw() {
+    if (!current) return;
+    const canvas = byId('chart'), rect = canvas.getBoundingClientRect();
+    const dpr = devicePixelRatio || 1, w = rect.width, h = rect.height;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
+    const {years,series} = current;
+    byId('hover').hidden = true;
+    geometry = null;
+    ctx.font = '12px system-ui';
+    if (!series.length || !years.length) {
+      ctx.textAlign = 'center'; ctx.fillStyle = '#51655c';
+      ctx.fillText('No observations for this selection', w/2, h/2);
+      return;
+    }
+    const nums = series.flatMap(s => [...s.values.values()].filter(v => v !== null));
+    const max = Math.max(0,...nums);
+    const min = Math.min(0,...nums);
+    const range = max - min || 1;
+    const unit = 10 ** Math.floor(Math.log10(range / 5));
+    const step = ([1,2,2.5,5,10].find(n => n * unit >= range / 5) || 10) * unit;
+    const upper = Math.ceil(max / step) * step || (min < 0 ? 0 : step);
+    const lower = Math.floor(min / step) * step;
+    const yTicks = [];
+    for (let v = lower; v <= upper + step * 1e-6; v += step) yTicks.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+    const labelWidth = Math.max(...yTicks.map(v => ctx.measureText(axisNum.format(v)).width));
+    const left = Math.max(44,labelWidth + 14), right = w - 24, top = 14, bottom = h - 36;
+    const x = year => left + (right-left) * (years.length === 1 ? .5 : (year-years[0])/(years.at(-1)-years[0]));
+    const y = value => bottom - (bottom-top) * (value-lower)/(upper-lower);
+    geometry = {x, years};
+    ctx.lineWidth = 1; ctx.strokeStyle = '#dae3dd'; ctx.fillStyle = '#51655c';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (const v of yTicks) {
+      ctx.beginPath(); ctx.moveTo(left,y(v)); ctx.lineTo(right,y(v)); ctx.stroke();
+      ctx.fillText(axisNum.format(v),left-9,y(v));
+    }
+    const stride = Math.max(1,Math.ceil(years.length / Math.max(3,Math.floor((right-left)/53))));
+    const shown = years.filter((year,i) => i % stride === 0 && x(year) < right - 29);
+    shown.push(years.at(-1));
+    ctx.textAlign = 'center';
+    for (const year of shown) ctx.fillText(year,x(year),bottom+19);
+    for (const s of series) {
+      ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = 2.4;
+      ctx.setLineDash(s.dashed ? [7,5] : []);
+      ctx.beginPath();
+      let previous = false;
+      for (const year of years) {
+        const value = s.values.get(year);
+        if (value === undefined) continue;
+        if (value === null) { previous = false; continue; }
+        if (previous) ctx.lineTo(x(year),y(value));
+        else ctx.moveTo(x(year),y(value));
+        previous = true;
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+      for (const [year,value] of s.values) {
+        if (value === null) continue;
+        ctx.beginPath(); ctx.arc(x(year),y(value),s.dashed ? 2.7 : 3.6,0,Math.PI*2);
+        if (s.dashed) { ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); }
+        else { ctx.fillStyle = s.color; ctx.fill(); }
+      }
+    }
+  }
+
+  function onHover(event) {
+    if (!geometry) return;
+    const hover = byId('hover');
+    const point = event.clientX - byId('chart').getBoundingClientRect().left;
+    const {years,x} = geometry;
+    const year = years.reduce((best,value) => Math.abs(x(value)-point) < Math.abs(x(best)-point) ? value : best);
+    const hits = current.series.filter(s => s.values.get(year) !== null && s.values.has(year));
+    if (!hits.length || Math.abs(x(year)-point) > 24) { hover.hidden = true; return; }
+    const heading = document.createElement('strong'); heading.textContent = year;
+    hover.replaceChildren(heading,...hits.map(s => {
+      const line = document.createElement('div');
+      line.textContent = s.name + ' · ' + textNum(s.values.get(year)) + ' ' + current.unit;
+      return line;
+    }));
+    hover.hidden = false;
+    const width = byId('chart-box').clientWidth;
+    hover.style.left = Math.max(0,Math.min(x(year)+10,width-hover.offsetWidth))+'px';
+    hover.style.top = '12px';
+  }
+
+  for (const button of modeButtons) button.addEventListener('click', () => changeMode(button.dataset.mode));
+  for (const select of Object.values(controls)) select.addEventListener('change', () => refresh());
+  allowProxies.addEventListener('change', () => refresh());
+  byId('chart').addEventListener('pointermove',onHover);
+  byId('chart').addEventListener('pointerleave',() => { byId('hover').hidden = true; });
+  new ResizeObserver(draw).observe(byId('chart-box'));
+  refresh(defaults[mode]);
+</script>
+</body>
+</html>

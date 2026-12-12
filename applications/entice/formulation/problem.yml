@@ -1,0 +1,17 @@
+CapStock:
+  objective: [Minimize(K_new @ weight)]
+  expressions:
+    - K_new_initial == 0
+    - K_new_v == E @ diag(K_new)
+    - K_op_v == H + mult(S, K_new_v @ L)
+    - K_dis_v == H0 + K_op_v @ B + K_new_v - K_op_v
+    - K_op == i_v @ K_op_v
+    - K_dis == i_v @ K_dis_v
+    - P * 1000 <= 8760 * mult(av_max, K_op)
+    - P * 1000 >= 8760 * mult(av_min, K_op)
+dynER:
+  objective: [Minimize(0)]
+  expressions:
+    - M_new == BOM @ K_new_v / 1000
+    - M_stock == BOM @ K_op_v / 1000
+    - M_eol == BOM @ K_dis_v / 1000

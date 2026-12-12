@@ -1,0 +1,17 @@
+region:
+  description: Native reporting region
+  split_problem: true
+sector:
+  description: PV, onshore wind, offshore wind
+  split_problem: true
+period:
+  description: Native T4.2 model year
+  filters: {stage: [opening, projection]}
+period_to:
+  description: Destination period of a transition
+  copy_from: period
+  filters: {stage: [opening, projection]}
+vintage:
+  description: Year of commissioning
+material:
+  description: Material tracked in dynER

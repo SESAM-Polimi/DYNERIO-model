@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENTICE | Historical electricity comparison</title>
+<style>
+:root{color-scheme:light;--ink:#172a38;--muted:#516474;--navy:#123047;--line:#d6e0e5;--paper:#fff;--background:#eef3f6;--teal:#007b6e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--ink);font:1rem/1.5 "Instrument Sans","Aptos","Segoe UI",sans-serif}
+button,select{font:inherit}
+:focus-visible{outline:2px solid #007b6e;outline-offset:3px}
+a{color:inherit}
+.hero{background:var(--navy);color:#fff;border-bottom:4px solid #1cb7a3}
+.wrap{width:min(1440px,100%);margin-inline:auto;padding-inline:clamp(16px,4vw,60px)}
+.hero .wrap{padding-top:28px;padding-bottom:30px}
+.eyebrow{margin:0 0 7px;color:#b8dfdc;font-size:.9rem;font-weight:650;letter-spacing:.07em}
+h1{margin:0;font-size:clamp(1.75rem,4vw,2.7rem);font-weight:690;line-height:1.15;letter-spacing:-.03em}
+.hero-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-top:12px}
+.hero-footer p{margin:0;color:#e3edf2}
+.hero-footer a{font-size:.92rem;color:#c5f7ec;text-underline-offset:3px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin:22px 0 17px}
+.controls label{display:grid;gap:5px;font-weight:650}
+.controls span{font-size:.92rem;color:var(--muted)}
+select{width:100%;min-height:44px;background:var(--paper);color:var(--ink);border:1px solid #b6c6d0;border-radius:7px;padding:7px 40px 7px 12px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-size:5px 5px,5px 5px;background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-repeat:no-repeat}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:18px 17px 13px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 2px 6px}
+h2{font-size:1.22rem;line-height:1.25;margin:0;font-weight:680;letter-spacing:-.014em}
+.unit{font-size:.88rem;color:var(--muted);white-space:nowrap}
+.chart-area{height:clamp(260px,29vw,350px);position:relative}
+canvas{display:block;width:100%;height:100%}
+.empty{height:100%;min-height:130px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.tip{position:absolute;z-index:2;pointer-events:none;max-width:calc(100% - 4px);border:1px solid var(--line);background:#fff;box-shadow:0 3px 14px #14344822;padding:7px 10px;border-radius:6px;color:var(--ink);font-size:.86rem}
+.tip strong{display:block;margin-bottom:3px}
+.legend{list-style:none;padding:0;margin:6px 2px 9px;display:flex;flex-wrap:wrap;gap:5px 15px;font-size:.86rem}
+.legend li{display:flex;gap:6px;align-items:center}
+.swatch{width:25px;height:14px;flex:none}
+.coverage{margin:0 2px 9px;font-size:.86rem;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:9px 2px 0}
+summary{cursor:pointer;width:fit-content;font-weight:650;font-size:.9rem}
+.table-wrap{overflow:auto;max-height:350px;margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);padding:7px 8px}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--paper);font-weight:650}
+.foot{margin:16px 0 25px;color:var(--muted);font-size:.9rem}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+@media(max-width:460px){.controls{grid-template-columns:1fr;gap:10px}.hero .wrap{padding-block:20px}.card{padding:14px 10px 11px}.table-wrap{font-size:.83rem}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">ENTICE · Task 3.5</p>
+    <h1>Historical electricity comparison</h1>
+    <div class="hero-footer">
+      <p>Historical data and the T4.2 Reference scenario, 2016–2025</p>
+      <a id="workbook-link" href="../T3.5%20Electricity%20Generation.xlsx">Open source Excel workbook</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="controls">
+    <label><span>Country or comparison area</span><select id="geography"></select></label>
+    <label><span>Technology</span><select id="technology"></select></label>
+  </div>
+  <div class="grid">
+    <section class="card" data-sheet="Electricity generation" aria-labelledby="generation-heading">
+      <div class="head"><h2 id="generation-heading">Electricity generation</h2><span class="unit">TWh/year</span></div>
+      <div class="chart-area"><canvas role="img"></canvas><div class="tip" hidden aria-hidden="true"></div><div class="empty" hidden>No generation series for this selection.</div></div>
+      <ul class="legend" aria-label="Series"></ul>
+      <p class="coverage" aria-live="polite"></p>
+      <details><summary>View plotted values</summary><div class="table-wrap"><table aria-label="Electricity generation"></table></div></details>
+    </section>
+    <section class="card" data-sheet="Electricity capacity" aria-labelledby="capacity-heading">
+      <div class="head"><h2 id="capacity-heading">Installed capacity</h2><span class="unit">GW</span></div>
+      <div class="chart-area"><canvas role="img"></canvas><div class="tip" hidden aria-hidden="true"></div><div class="empty" hidden>No installed capacity series for this selection.</div></div>
+      <ul class="legend" aria-label="Series"></ul>
+      <p class="coverage" aria-live="polite"></p>
+      <details><summary>View plotted values</summary><div class="table-wrap"><table aria-label="Installed capacity"></table></div></details>
+    </section>
+  </div>
+  <p class="foot">Solid lines show historical sources. Dashed lines show reported CGE Reference values. Each model has its own marker.</p>
+</main>
+<script type="application/json" id="workbook-data">/* WORKBOOK_DATA */</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('workbook-data').textContent);
+const years = data.years;
+const geography = document.getElementById('geography');
+const technology = document.getElementById('technology');
+const definitions = new Map([
+  ['Electricity total','Total electricity'],
+  ['Solar','Solar'], ['PV','Solar PV'], ['CSP','Concentrated solar power (CSP)'],
+  ['Wind','Wind'], ['Wind onshore','Onshore wind'], ['Wind offshore','Offshore wind'],
+  ['Wind and Solar','Combined wind and solar'],
+]);
+const palette = {
+  Ember:'#212a32', IRENA:'#5a7182', UNSD:'#796e63',
+  ENVISAGE:'#986600', 'GEM-E3':'#075fd8', 'GEMINI-E3':'#007b39',
+  ICES:'#753dbe', 'NEMESIS-World':'#c72e2e', FIDELIO:'#007682',
+};
+const modelSymbols = {
+  ENVISAGE:'triangle', 'GEM-E3':'square', 'GEMINI-E3':'downTriangle',
+  ICES:'cross', 'NEMESIS-World':'diamond', FIDELIO:'hexagon',
+};
+const markerOutlines = {
+  triangle:[[0,-5],[5,4],[-5,4]],
+  downTriangle:[[-5,-4],[5,-4],[0,5]],
+  square:[[-4,-4],[4,-4],[4,4],[-4,4]],
+  diamond:[[0,-5],[5,0],[0,5],[-5,0]],
+  cross:[[-2,-5],[2,-5],[2,-2],[5,-2],[5,2],[2,2],[2,5],[-2,5],[-2,2],[-5,2],[-5,-2],[-2,-2]],
+  hexagon:[[-2.5,-4.3],[2.5,-4.3],[5,0],[2.5,4.3],[-2.5,4.3],[-5,0]],
+};
+const numbers = new Intl.NumberFormat('en-GB',{maximumFractionDigits:4});
+const axis = new Intl.NumberFormat('en-GB',{notation:'compact',maximumFractionDigits:4});
+const cards = [...document.querySelectorAll('.card')].map(element => ({
+  element, sheet:element.dataset.sheet, box:element.querySelector('.chart-area'),
+  canvas:element.querySelector('canvas'), tooltip:element.querySelector('.tip'),
+  empty:element.querySelector('.empty'), legend:element.querySelector('.legend'),
+  note:element.querySelector('.coverage'), details:element.querySelector('details'),
+  table:element.querySelector('table'), unit:element.querySelector('.unit').textContent,
+  series:[], layout:null, hovered:null,
+}));
+document.getElementById('workbook-link').href = '../' + encodeURIComponent(data.workbook);
+
+function putOptions(control, options, chosen) {
+  control.replaceChildren(...options.map(([value, name]) => new Option(name, value)));
+  if (options.some(([value]) => value === chosen)) control.value = chosen;
+}
+
+function seriesFor(card) {
+  const match = data.sheets[card.sheet]?.[geography.value]?.[technology.value] || {};
+  return Object.entries(match).map(([name, info])=>({
+    ...info, name, color:palette[name] || '#4c5968', symbol:modelSymbols[name] || 'circle',
+    cge:info.kind === 'T4.2', values:new Map(info.points),
+  })).sort((a,b) => Number(a.cge) - Number(b.cge) || a.name.localeCompare(b.name));
+}
+
+function legend(card) {
+  card.legend.replaceChildren(...card.series.map(series=>{
+    const item=document.createElement('li');
+    const swatch=document.createElement('canvas');
+    const dpr=window.devicePixelRatio || 1;
+    swatch.className='swatch';
+    swatch.setAttribute('aria-hidden','true');
+    swatch.width=Math.round(25*dpr);
+    swatch.height=Math.round(14*dpr);
+    const ctx=swatch.getContext('2d');
+    ctx.scale(dpr,dpr);
+    ctx.strokeStyle=series.color;
+    ctx.lineWidth=2;
+    ctx.setLineDash(series.cge?[4,3]:[]);
+    ctx.beginPath();
+    ctx.moveTo(0,7);
+    ctx.lineTo(25,7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    marker(ctx,12.5,7,series.color,series.symbol);
+    item.append(swatch,series.name);
+    item.title = [series.scenario, series.region, series.coverage, series.source].filter(Boolean).join(' · ');
+    return item;
+  }));
+}
+
+function drawTable(card) {
+  const header=document.createElement('thead');
+  const body=document.createElement('tbody');
+  const tr=header.insertRow();
+  for(const name of ['Year',...card.series.map(s=>s.name)]) {
+    const th=document.createElement('th');
+    th.scope='col';
+    th.textContent=name;
+    tr.append(th);
+  }
+  for(const year of years) {
+    if(!card.series.some(s=>s.values.has(year))) continue;
+    const r=body.insertRow();
+    r.insertCell().textContent=year;
+    for(const s of card.series) r.insertCell().textContent=s.values.has(year)?numbers.format(s.values.get(year)):'—';
+  }
+  card.table.replaceChildren(header,body);
+}
+
+function marker(ctx, x, y, color, symbol) {
+  ctx.beginPath();
+  const outline=markerOutlines[symbol];
+  if(outline) {
+    const [[firstX,firstY],...rest]=outline;
+    ctx.moveTo(x+firstX,y+firstY);
+    for(const [dx,dy] of rest) ctx.lineTo(x+dx,y+dy);
+    ctx.closePath();
+  } else ctx.arc(x,y,3.2,0,Math.PI*2);
+  ctx.fillStyle=color;
+  ctx.fill();
+  ctx.strokeStyle='#fff';
+  ctx.lineWidth=1;
+  ctx.stroke();
+}
+
+function stepSize(maximum) {
+  const raw=maximum/4;
+  const power=10**Math.floor(Math.log10(raw));
+  return power*[1,2,2.5,5,10].find(v=>v>=raw/power-1e-10);
+}
+
+function draw(card) {
+  if(!card.series.length) return;
+  const w=card.canvas.clientWidth,h=card.canvas.clientHeight;
+  if(!w||!h) return;
+  const dpr=window.devicePixelRatio || 1;
+  card.canvas.width=Math.round(w*dpr);
+  card.canvas.height=Math.round(h*dpr);
+  const c=card.canvas.getContext('2d');
+  c.scale(dpr,dpr);
+  const l=48,r=w-16,t=12,b=h-31;
+  const peak=Math.max(0,...card.series.flatMap(s=>s.points.map(p=>p[1])));
+  const step=stepSize(peak||1);
+  const top=Math.max(step,Math.ceil(peak/step-1e-10)*step);
+  const x = year=>l+(r-l)*(year-years[0])/(years.at(-1)-years[0]);
+  const y = value=>b-(b-t)*value/top;
+  card.layout={x,l,r};
+  c.font='13px Aptos, Segoe UI, sans-serif';
+  c.textAlign='right';
+  c.textBaseline='middle';
+  c.fillStyle='#516474';
+  c.strokeStyle='#d9e3e8';
+  c.lineWidth=1;
+  for(let i=0;i<=Math.round(top/step);i++){
+    const v=i*step;
+    const yy=y(v);
+    c.beginPath();c.moveTo(l,yy);c.lineTo(r,yy);c.stroke();
+    c.fillText(axis.format(v),l-8,yy);
+  }
+  c.textAlign='center';
+  c.textBaseline='top';
+  const ticks=w<430?[2016,2018,2020,2022,2025]:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+  for(const year of ticks) c.fillText(String(year),x(year),b+9);
+  c.save();
+  c.beginPath();c.rect(l-5,t-5,r-l+10,b-t+10);c.clip();
+  if(card.hovered!==null){
+    c.strokeStyle='#7d909d';
+    c.setLineDash([2,4]);
+    c.beginPath();c.moveTo(x(card.hovered),t);c.lineTo(x(card.hovered),b);c.stroke();
+    c.setLineDash([]);
+  }
+  for(const s of card.series){
+    c.strokeStyle=s.color;
+    c.lineWidth=s.cge?2.2:2.4;
+    c.setLineDash(s.cge?[6,4]:[]);
+    c.beginPath();
+    s.points.forEach(([year,v],i)=>{if(i)c.lineTo(x(year),y(v));else c.moveTo(x(year),y(v));});
+    c.stroke();
+    c.setLineDash([]);
+    for(const [year,v] of s.points) marker(c,x(year),y(v),s.color,s.symbol);
+  }
+  c.restore();
+}
+
+function showTooltip(card,event) {
+  if(!card.layout) return;
+  const dist=event.clientX-card.canvas.getBoundingClientRect().left;
+  const {x,l,r}=card.layout;
+  const year=years[Math.round(Math.max(0,Math.min(1,(dist-l)/(r-l)))*(years.length-1))];
+  const displayed=card.series.filter(s=>s.values.has(year));
+  if(!displayed.length){resetHover(card);return;}
+  if(card.hovered===year) return;
+  card.hovered=year;
+  draw(card);
+  const strong=document.createElement('strong');
+  strong.textContent=year;
+  card.tooltip.replaceChildren(strong,...displayed.map(s=>{
+    const line=document.createElement('div');
+    line.textContent=s.name+'  '+numbers.format(s.values.get(year))+' '+card.unit;
+    return line;
+  }));
+  card.tooltip.hidden=false;
+  card.tooltip.style.left=Math.max(0,Math.min(x(year)+10,card.box.clientWidth-card.tooltip.offsetWidth))+'px';
+  card.tooltip.style.top='12px';
+}
+
+function resetHover(card) {
+  if(card.hovered===null) return;
+  card.hovered=null;
+  card.tooltip.hidden=true;
+  draw(card);
+}
+
+function refresh() {
+  const selected=technology.value;
+  const available=new Set(Object.values(data.sheets).flatMap(byArea=>Object.keys(byArea[geography.value]||{})));
+  putOptions(technology,[...definitions].filter(([key])=>available.has(key)),selected||'Solar');
+  for(const card of cards) {
+    card.series=seriesFor(card);
+    card.layout=null;
+    card.hovered=null;
+    card.tooltip.hidden=true;
+    card.canvas.hidden=!card.series.length;
+    card.empty.hidden=!!card.series.length;
+    card.details.hidden=!card.series.length;
+    const title=card.element.querySelector('h2').textContent;
+    card.canvas.setAttribute('aria-label',title+', '+geography.value+', '+definitions.get(technology.value)+', '+card.unit);
+    const cge=card.series.filter(s=>s.cge).length;
+    card.note.textContent=cge?('CGE with comparable data: '+cge+' of '+data.models.length):'No comparable CGE series for this selection.';
+    legend(card);
+    drawTable(card);
+    draw(card);
+  }
+}
+
+const areas=[...new Set(Object.values(data.sheets).flatMap(sheet=>Object.keys(sheet)))];
+const order=areas.filter(a=>a!=='World').sort((a,b)=>a.localeCompare(b,'en-GB'));
+if(areas.includes('World')) order.splice(0,0,'World');
+putOptions(geography,order.map(area=>[area,area]),'China');
+geography.addEventListener('change',refresh);
+technology.addEventListener('change',refresh);
+for(const card of cards){
+  new ResizeObserver(()=>draw(card)).observe(card.box);
+  card.canvas.addEventListener('pointermove',event=>showTooltip(card,event));
+  card.canvas.addEventListener('pointerleave',()=>resetHover(card));
+}
+refresh();
+</script>
+</body>
+</html>
