@@ -1,0 +1,9 @@
+MRIO:
+  objective: [Minimize(0)]
+  expressions:
+    - x == respond(shock_demand)
+dynER:
+  objective: [Minimize(0)]
+  expressions:
+    - material_use == 1000 * mult(use(x), inverse_price)
+    - recovered == mult(retirement, recipe)

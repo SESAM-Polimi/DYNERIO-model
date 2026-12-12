@@ -1,0 +1,10 @@
+node:
+  description: Detailed MRIO region, level and item
+case:
+  description: Scenario, price sensitivity and year
+shock:
+  description: Background demand or a regional capacity-linked demand shock
+use:
+  description: Material, supplier region and consuming region and activity
+recovery:
+  description: Energy model region, technology and recovered material

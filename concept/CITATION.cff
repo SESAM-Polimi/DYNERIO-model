@@ -1,0 +1,22 @@
+cff-version: "1.2.0"
+message: "If you use this concept, please cite the original DYNERIO article."
+title: "DYNERIO concept"
+type: software
+authors:
+  - given-names: Lorenzo
+    family-names: Rinaldi
+repository-code: "https://github.com/SESAM-Polimi/DYNERIO-model"
+preferred-citation:
+  type: article
+  title: "Assessing critical materials demand in global energy transition scenarios based on the Dynamic Extraction and Recycling Input-Output framework (DYNERIO)"
+  authors:
+    - given-names: Lorenzo
+      family-names: Rinaldi
+    - given-names: Matteo Vincenzo
+      family-names: Rocco
+    - given-names: Emanuela
+      family-names: Colombo
+  journal: "Resources, Conservation & Recycling"
+  volume: 191
+  year: 2023
+  doi: "10.1016/j.resconrec.2023.106900"

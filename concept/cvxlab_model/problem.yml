@@ -1,0 +1,37 @@
+MRIO:
+  expressions:
+  - x == A @ x + Y @ i_r
+  - Z == A @ diag(x)
+  - W == mult(w, x)
+  - EZ == mult(eZ, x)
+  - EY == EY_input
+  objective:
+  - Minimize(0)
+CapStock:
+  expressions:
+  - K_initial == P_initial * 1000 / 8760 * (1 / av_min + 1 / av_max) / 2
+  - K_new_initial == 0
+  - K_dis_new == -K_new @ tran(native_retirement * weib(lifetime, shape, pr_cap, 2) + (1 - native_retirement) *
+    Wd_excel)
+  - K_dis_initial == -K_initial * (native_retirement * tran(S_age @ weib(lifetime, shape, pr_age, 1)) + (1 - native_retirement)
+    * wi_excel)
+  - K_dis == K_dis_new + K_dis_initial
+  - K_op == K_initial @ i_cap + (K_new + K_dis) @ tran(L)
+  - K_op >= P * 1000 / (av_max * 8760)
+  - K_op <= P * 1000 / (av_min * 8760)
+  - C_op == P * c_var
+  - C_invest == K_new * c_inv
+  - C_payment == C_invest @ tran(annuity(n_cap, economic_life, interest))
+  - Cost == sum(mult(C_op + C_payment, discount)) / 1000000
+  objective:
+  - Minimize(sum(Cost_all))
+dynER:
+  expressions:
+  - TP == TS @ K_new_flow
+  - D_gross == MC @ TP
+  - TR == mult(MR, MC @ mult(manufacturing_mask, K_dis_previous))
+  - D_net == positive(MC @ TS @ K_new_flow + mult(MR, MC @ mult(manufacturing_mask, K_dis_previous)))
+  - D_global == G @ D_net
+  - Extraction == ME @ D_global
+  objective:
+  - Minimize(0)
